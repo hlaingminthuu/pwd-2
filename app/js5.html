@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>js</title>
+</head>
+<body>
+    <script>
+        let data = [
+            {name: 'Alice', age: 22},
+            {name: 'Bob', age: 19},
+            {name: 'Chris', age: 18},
+            {name: 'Dave', age: 24},
+            {name: 'Eve', age: 20},
+        ]
+
+        let names = data.map(user => user.name);
+        let u20  = data.filter(user => user.age <= 20);
+        let result = data
+            .filter(user => user.age <= 20)
+            .map(user => user.name);
+    </script>
+</body>
+</html>

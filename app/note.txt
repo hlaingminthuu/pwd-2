@@ -1,0 +1,8 @@
+Prompt  {
+    #analyze dashboard html document and tell me how you understand
+    #based on attached screenshot and -----------------
+
+    #use currnet moon icon as toggle button 
+    #section title for loction and data and navbar nav item are not showing correctl in dark mode
+}
+

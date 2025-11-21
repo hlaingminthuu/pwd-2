@@ -1,0 +1,4 @@
+ //install this  package
+npm i @faker-js/faker   //for sample data
+npm i bcrypt            //hash(encrypt/encode) နောက်ကြောင်းပြန်လို့မရ
+npm i jsonwebtoken      //encrypt( token)
