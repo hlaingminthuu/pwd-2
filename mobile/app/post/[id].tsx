@@ -1,21 +1,13 @@
-import { Stack } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { Text, View } from "react-native";
 
-export default function RootLayout() {
-	return (
-		<Stack>
-			<Stack.Screen
-				name="(home)"
-				options={{
-                    title: "Home",
-                    headerShown: false,
-                }}
-			/>
-			<Stack.Screen
-				name="post/[id]"
-				options={{
-					title: "Post Detail",
-				}}
-			/>
-		</Stack>
-	);
+export default function Post() {
+    const { id } = useLocalSearchParams();
+
+    return (
+        <View
+            style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+            <Text style={{ fontSize: 21, fontWeight: "bold" }}>Post {id}</Text>
+        </View>
+    );
 }
