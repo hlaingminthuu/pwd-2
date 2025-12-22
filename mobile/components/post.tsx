@@ -1,10 +1,75 @@
 import { PostType } from "@/types/global";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { useRouter } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-export default function Post({ post }: { post: PostType }) {
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useQueryClient } from "@tanstack/react-query";
+import { useApp } from "./app-provider";
+
+type PostProps = {
+	post: PostType;
+	enableNavigation?: boolean;
+};
+
+export default function Post({ post, enableNavigation = true }: PostProps) {
+	const queryClient = useQueryClient();
+    const { auth } = useApp();
+    const router = useRouter();
+
+	const handleNavigate = () => {
+		if (!enableNavigation) {
+			return;
+		}
+
+		router.push(`/post/${post.id}`);
+	};
+
+    const like = async () => {
+        const token = await AsyncStorage.getItem("token");
+        if(token) {
+            await fetch(
+                `http://localhost:8800/${post.id}/like`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
+
+            queryClient.invalidateQueries({ queryKey: ["posts"] });
+            queryClient.invalidateQueries({ queryKey: ["post"] });
+        }
+    };
+
+    const unlike = async () => {
+        const token = await AsyncStorage.getItem("token");
+        if(token) {
+            await fetch(
+                `http://localhost:8800/${post.id}/unlike`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
+
+            queryClient.invalidateQueries({ queryKey: ["posts"] });
+            queryClient.invalidateQueries({ queryKey: ["post"] });
+        }
+    };
+
+    const isLiked = post.likes?.some(like => like.userId === auth?.id);
+
 	return (
-		<View style={styles.card}>
+		<TouchableOpacity
+			activeOpacity={enableNavigation ? 0.7 : 1}
+			onPress={handleNavigate}
+			style={styles.card}>
 			<View style={styles.cardContent}>
 				<View style={styles.avatar}></View>
 				<View style={{ flexShrink: 1 }}>
@@ -35,15 +100,25 @@ export default function Post({ post }: { post: PostType }) {
 						gap: 5,
 						alignItems: "center",
 					}}>
+					{isLiked ? (
+                        <TouchableOpacity onPress={unlike}>
+                            <Ionicons
+                                name="heart"
+                                color="red"
+                                size={28}
+                            />
+                        </TouchableOpacity>
+                    ) : (
+                        <TouchableOpacity onPress={like}>
+                            <Ionicons
+                                name="heart-outline"
+                                color="red"
+                                size={28}
+                            />
+                        </TouchableOpacity>
+                    )}
 					<TouchableOpacity>
-						<Ionicons
-							name="heart-outline"
-							color="red"
-							size={28}
-						/>
-					</TouchableOpacity>
-					<TouchableOpacity>
-						<Text>5</Text>
+						<Text>{post.likes?.length || 0}</Text>
 					</TouchableOpacity>
 				</View>
 				<View
@@ -54,8 +129,8 @@ export default function Post({ post }: { post: PostType }) {
 					}}>
 					<TouchableOpacity>
 						<Ionicons
-							name="chatbubbles"
-							color="green"
+							name="chatbubbles-outline"
+							color="grey"
 							size={28}
 						/>
 					</TouchableOpacity>
@@ -64,7 +139,7 @@ export default function Post({ post }: { post: PostType }) {
 					</TouchableOpacity>
 				</View>
 			</View>
-		</View>
+		</TouchableOpacity>
 	);
 }
 
@@ -73,7 +148,7 @@ const styles = StyleSheet.create({
 		borderBottomWidth: 1,
 		borderBottomColor: "#cccccc80",
 		paddingHorizontal: 12,
-        paddingVertical: 16,
+		paddingVertical: 16,
 		backgroundColor: "white",
 	},
 	cardContent: {
@@ -81,9 +156,9 @@ const styles = StyleSheet.create({
 		gap: 10,
 	},
 	avatar: {
-		width: 52,
-		height: 52,
-		borderRadius: 52,
+		width: 58,
+		height: 58,
+		borderRadius: 58,
 		backgroundColor: "green",
 	},
 });

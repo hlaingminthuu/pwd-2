@@ -1,11 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 
-const queryClient = new QueryClient();
+import AppProvider from "@/components/app-provider";
 
 export default function RootLayout() {
 	return (
-		<QueryClientProvider client={queryClient}>
+		<AppProvider>
 			<Stack>
 				<Stack.Screen
 					name="(home)"
@@ -20,7 +19,14 @@ export default function RootLayout() {
 						title: "Post Detail",
 					}}
 				/>
+				<Stack.Screen
+					name="post/new"
+					options={{
+						title: "New Post",
+                        // presentation: "modal",
+					}}
+				/>
 			</Stack>
-		</QueryClientProvider>
+		</AppProvider>
 	);
 }
